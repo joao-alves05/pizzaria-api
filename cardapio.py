@@ -1,0 +1,37 @@
+# cardapio.py
+CARDAPIO = {
+    "Margherita": {"M": 39.90, "G": 54.90, "F": 74.90},
+    "Calabresa": {"M": 42.90, "G": 57.90, "F": 77.90},
+    "Frango c/ Catupiry": {"M": 44.90, "G": 59.90, "F": 79.90},
+    "Portuguesa": {"M": 46.90, "G": 62.90, "F": 82.90},
+    "Napolitana": {"M": 41.90, "G": 56.90, "F": 76.90},
+    "Alho e Óleo": {"M": 41.90, "G": 56.90, "F": 76.90},
+    "Bacon Lovers": {"M": 47.90, "G": 63.90, "F": 83.90},
+    "Pepperoni": {"M": 47.90, "G": 63.90, "F": 83.90},
+    "Carne de Sol c/ Queijo Coalho": {"M": 49.90, "G": 66.90, "F": 86.90},
+    "Mexicana": {"M": 48.90, "G": 64.90, "F": 84.90},
+    "Nordestina": {"M": 49.90, "G": 65.90, "F": 85.90},
+    "Cheddar Burger": {"M": 50.90, "G": 67.90, "F": 87.90},
+    "Pizza da Nona Premium": {"M": 59.90, "G": 79.90, "F": 99.90},
+    "Camarão c/ Catupiry": {"M": 54.90, "G": 72.90, "F": 94.90},
+    "Parmegiana": {"M": 52.90, "G": 69.90, "F": 89.90},
+    "Italiana": {"M": 55.90, "G": 73.90, "F": 95.90},
+    "Quatro Queijos": {"M": 49.90, "G": 65.90, "F": 85.90},
+    "Vegetariana": {"M": 45.90, "G": 61.90, "F": 81.90},
+    "Romeu e Julieta": {"M": 42.90, "G": 57.90, "F": 77.90},
+    "Chocolate ao Leite": {"M": 39.90, "G": 54.90, "F": 74.90},
+    "Chocolate c/ Morango": {"M": 44.90, "G": 59.90, "F": 79.90},
+    "Banana c/ Canela": {"M": 41.90, "G": 56.90, "F": 76.90},
+    "Prestígio": {"M": 44.90, "G": 59.90, "F": 79.90},
+    "Nutella c/ Frutas Vermelhas": {"M": 55.90, "G": 73.90, "F": 95.90},
+    "Doce de Leite c/ Nozes": {"M": 49.90, "G": 65.90, "F": 85.90},
+}
+
+BEBIDAS = {
+    "Heineken 0.0": 12.77,
+    "Itaipava 0.0": 8.00,
+    "Corona Sunbrew 0.0": 12.00,
+    "Heineken": 12.00,
+    "Budweiser": 10.00,
+    "Stella Artois": 10.00,
+}
