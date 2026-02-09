@@ -1,75 +1,79 @@
-# calculadora.py
 from cardapio import CARDAPIO, BEBIDAS
-from typing import List, Dict
 
-class CalculadoraPizza:
+
+def calcular_pizza(sabores, tamanho):
+    """
+    Calcula o preço de uma pizza recebendo lista de sabores
     
-    @staticmethod
-    def calcular_pizza_multisabor(sabores: List[str], tamanho: str) -> Dict:
-        if tamanho not in ["M", "G", "F"]:
-            return {"erro": "Tamanho inválido. Use M, G ou F"}
-        
-        limites = {"M": 2, "G": 3, "F": 3}
-        if len(sabores) > limites[tamanho]:
-            return {"erro": f"Pizza {tamanho} aceita no máximo {limites[tamanho]} sabores"}
-        
-        precos = []
-        detalhes = []
-        
-        for sabor in sabores:
-            if sabor not in CARDAPIO:
-                return {"erro": f"Sabor '{sabor}' não encontrado no cardápio"}
-            
-            preco = CARDAPIO[sabor][tamanho]
-            precos.append(preco)
-            detalhes.append({"sabor": sabor, "preco": preco})
-        
-        maior_preco = max(precos)
-        
-        return {
-            "valor": maior_preco,
-            "sabores": sabores,
-            "tamanho": tamanho,
-            "detalhes": detalhes,
-            "mensagem_formatada": f"🍕 Pizza {tamanho} - {' • '.join(sabores)}\nValor: *R$ {maior_preco:.2f}*"
-        }
+    Parâmetros:
+        sabores: list - lista com 0 a 3 sabores ["sabor1", "sabor2", "sabor3"]
+        tamanho: str - tamanho da pizza (M, G, F)
+    """
     
-    @staticmethod
-    def calcular_pedido_completo(itens: List[Dict]) -> Dict:
-        total = 0
-        itens_calculados = []
+    # Validar tamanho
+    if tamanho not in ["M", "G", "F"]:
+        return {"erro": "Tamanho inválido! Use M, G ou F"}
+    
+    # Filtrar sabores válidos (remover None, "None", vazios)
+    sabores_validos = []
+    for sabor in sabores:
+        if sabor is not None and str(sabor).strip() not in ["", "None"]:
+            sabores_validos.append(sabor)
+    
+    # Verificar se há pelo menos 1 sabor
+    if len(sabores_validos) == 0:
+        return {"erro": "Selecione pelo menos 1 sabor!"}
+    
+    # Verificar limite de sabores por tamanho
+    limites = {"M": 2, "G": 3, "F": 3}
+    if len(sabores_validos) > limites[tamanho]:
+        return {"erro": f"Pizza {tamanho} aceita no máximo {limites[tamanho]} sabores"}
+    
+    # Verificar se todos os sabores existem e coletar preços
+    precos = []
+    detalhes_sabores = []
+    
+    for sabor in sabores_validos:
+        if sabor not in CARDAPIO:
+            return {"erro": f"Sabor '{sabor}' não encontrado no cardápio!"}
         
-        for item in itens:
-            if item["tipo"] == "pizza":
-                resultado = CalculadoraPizza.calcular_pizza_multisabor(
-                    item["sabores"], 
-                    item["tamanho"]
-                )
-                if "erro" in resultado:
-                    return resultado
-                
-                total += resultado["valor"]
-                itens_calculados.append({
-                    "tipo": "pizza",
-                    "descricao": f"Pizza {resultado['tamanho']} - {' • '.join(resultado['sabores'])}",
-                    "valor": resultado["valor"]
-                })
-            
-            elif item["tipo"] == "bebida":
-                nome = item["nome"]
-                if nome not in BEBIDAS:
-                    return {"erro": f"Bebida '{nome}' não encontrada"}
-                
-                valor = BEBIDAS[nome]
-                total += valor
-                itens_calculados.append({
-                    "tipo": "bebida",
-                    "descricao": nome,
-                    "valor": valor
-                })
-        
-        return {
-            "valor_total": total,
-            "itens": itens_calculados,
-            "quantidade_itens": len(itens_calculados)
-        }
+        preco = CARDAPIO[sabor][tamanho]
+        precos.append(preco)
+        detalhes_sabores.append({"sabor": sabor, "preco": preco})
+    
+    # Preço final é o maior preço entre os sabores
+    preco_final = max(precos)
+    
+    return {
+        "tipo": "pizza",
+        "valor": preco_final,
+        "sabores": sabores_validos,
+        "quantidade_sabores": len(sabores_validos),
+        "tamanho": tamanho,
+        "detalhes": detalhes_sabores,
+        "mensagem": f"Pizza {tamanho} - {' + '.join(sabores_validos)} = R$ {preco_final:.2f}"
+    }
+
+
+def calcular_bebida(nome_bebida):
+    """
+    Calcula o preço de uma bebida
+    """
+    
+    if not nome_bebida or str(nome_bebida).strip() in ["", "None"]:
+        return {"erro": "Nome da bebida não informado!"}
+    
+    if nome_bebida not in BEBIDAS:
+        return {"erro": f"Bebida '{nome_bebida}' não encontrada no cardápio!"}
+    
+    preco = BEBIDAS[nome_bebida]
+    
+    return {
+        "tipo": "bebida",
+        "valor": preco,
+        "bebida": nome_bebida,
+        "mensagem": f"{nome_bebida} = R$ {preco:.2f}"
+    }
+
+
+print(calcular_pizza(["Calabresa", "Mexicana"], "G"))
