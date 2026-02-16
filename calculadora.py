@@ -3,21 +3,13 @@ import json
 
 
 def parse_lista(valor: str) -> list:
-    """
-    Converte string recebida do BotConversa em lista Python.
-    Lida com aspas externas e barras escapadas.
-
-    Parâmetros:
-        valor: str - string no formato '["Calabresa", "Italiana"]'
-                     ou '"[\\"Calabresa\\", \\"Italiana\\"]"'
-    """
     valor = valor.strip()
-
     if valor.startswith('"') and valor.endswith('"'):
         valor = valor[1:-1]
-
     valor = valor.replace('\\"', '"')
-
+    # BotConversa pode mandar aspas simples em vez de duplas
+    if "'" in valor:
+        valor = valor.replace("'", '"')
     return json.loads(valor)
 
 
