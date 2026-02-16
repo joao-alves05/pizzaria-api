@@ -1,6 +1,6 @@
 # servidor.py
 from flask import Flask, request, jsonify
-from calculadora import calcular_pizza, calcular_bebida
+from calculadora import calcular_pizza, calcular_bebida, calcular_multiplos_pedidos, parse_lista
 
 app = Flask(__name__)
 
@@ -13,7 +13,7 @@ def home():
             "/health",
             "/webhook/calcular-pizza",
             "/webhook/calcular-bebida",
-            "/webhook/calcular-pedido"
+            "/webhook/calcular-multiplos"
         ]
     })
 
@@ -54,38 +54,20 @@ def calcular_bebida_endpoint():
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
 
-@app.route('/webhook/calcular-pedido', methods=['POST'])
-def calcular_pedido_endpoint():
+@app.route('/webhook/calcular-multiplos', methods=['POST'])
+def calcular_multiplos_endpoint():
     try:
         dados = request.json
-        itens = dados.get("itens", [])
-        
-        total = 0
-        itens_calculados = []
-        
-        for item in itens:
-            if item.get("tipo") == "pizza":
-                resultado = calcular_pizza(item.get("sabores", []), item.get("tamanho", "G"))
-                if "erro" in resultado:
-                    return jsonify({"erro": resultado["erro"]}), 400
-                
-                total += resultado["valor"]
-                itens_calculados.append(resultado)
-            
-            elif item.get("tipo") == "bebida":
-                resultado = calcular_bebida(item.get("bebida", ""))
-                if "erro" in resultado:
-                    return jsonify({"erro": resultado["erro"]}), 400
-                
-                total += resultado["valor"]
-                itens_calculados.append(resultado)
-        
-        return jsonify({
-            "valor_total": total,
-            "itens": itens_calculados,
-            "quantidade_itens": len(itens_calculados)
-        })
-    
+        sabores  = parse_lista(dados.get("sabores", "[]"))
+        tamanhos = parse_lista(dados.get("tamanhos", "[]"))
+
+        resultado = calcular_multiplos_pedidos(sabores, tamanhos)
+
+        if "erro" in resultado:
+            return jsonify({"erro": resultado["erro"], "valor": 0}), 400
+
+        return jsonify(resultado)
+
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
 

@@ -1,4 +1,24 @@
 from cardapio import CARDAPIO, BEBIDAS
+import json
+
+
+def parse_lista(valor: str) -> list:
+    """
+    Converte string recebida do BotConversa em lista Python.
+    Lida com aspas externas e barras escapadas.
+
+    Parâmetros:
+        valor: str - string no formato '["Calabresa", "Italiana"]'
+                     ou '"[\\"Calabresa\\", \\"Italiana\\"]"'
+    """
+    valor = valor.strip()
+
+    if valor.startswith('"') and valor.endswith('"'):
+        valor = valor[1:-1]
+
+    valor = valor.replace('\\"', '"')
+
+    return json.loads(valor)
 
 
 def calcular_pizza(sabores, tamanho):
@@ -55,6 +75,8 @@ def calcular_pizza(sabores, tamanho):
     }
 
 
+    print(detalhes_sabores)
+    
 def calcular_bebida(nome_bebida):
     """
     Calcula o preço de uma bebida
@@ -75,5 +97,52 @@ def calcular_bebida(nome_bebida):
         "mensagem": f"{nome_bebida} = R$ {preco:.2f}"
     }
 
+def calcular_multiplos_pedidos(sabores: list, tamanhos: list):
+    """
+    Calcula o preço de múltiplos pedidos, cada um com 1 sabor.
 
-print(calcular_pizza(["Calabresa", "Mexicana"], "G"))
+    Parâmetros:
+        sabores:  list - lista de sabores  ["Calabresa", "Italiana", "Nordestina"]
+        tamanhos: list - lista de tamanhos ["F", "F", "F"]
+    """
+
+    if len(sabores) != len(tamanhos):
+        return {"erro": "As listas 'sabores' e 'tamanhos' devem ter o mesmo tamanho."}
+
+    tamanhos_validos = {"M", "G", "F"}
+    itens = []
+    valor_total = 0.0
+
+    for sabor, tamanho in zip(sabores, tamanhos):
+        sabor = sabor.strip()
+        tamanho = tamanho.strip().upper()
+
+        if tamanho not in tamanhos_validos:
+            return {"erro": f"Tamanho inválido: '{tamanho}'. Use M, G ou F."}
+
+        if sabor not in CARDAPIO:
+            return {"erro": f"Sabor '{sabor}' não encontrado no cardápio."}
+
+        preco = CARDAPIO[sabor][tamanho]
+        valor_total += preco
+
+        itens.append({
+            "sabor": sabor,
+            "tamanho": tamanho,
+            "valor": preco,
+            "mensagem": f"Pizza {tamanho} - {sabor} = R$ {preco:.2f}"
+        })
+
+    valor_total = round(valor_total, 2)
+
+    return {
+        "tipo": "multiplos_pedidos",
+        "valor": valor_total,
+        "itens": itens,
+        "mensagem": f"Total: R$ {valor_total:.2f}"
+    }
+
+
+sabores  = parse_lista('[\"Calabresa\", \"Calabresa\", \"Italiana\", \"Nordestina\"]')
+tamanhos = parse_lista('[\"F\", \"F\", \"F\", \"F\"]')
+print(calcular_multiplos_pedidos(sabores, tamanhos))
